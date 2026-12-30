@@ -1,5 +1,7 @@
 # CrediGuard AI
 
+[![Tests](https://github.com/Damasoumana1/crediguard-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/Damasoumana1/crediguard-ai/actions/workflows/tests.yml)
+
 Prototype d'aide à la décision pour le microcrédit. À partir d'une demande, il calcule un score de risque, applique des règles de crédit, vérifie la cohérence du dossier, puis recommande une **approbation**, une **révision humaine** ou un **rejet**, avec les raisons.
 
 L'idée vient d'une note de présentation rédigée pour un hackathon en août 2026. Ce prototype en réalise le cœur, en décembre 2026.
