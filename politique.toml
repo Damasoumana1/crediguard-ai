@@ -1,0 +1,26 @@
+# Politique de crédit appliquée par le moteur de règles.
+# Modifiez les seuils ici : aucun code à toucher.
+version = "2026-12-30"
+
+[decision]
+# Accorder un crédit qui sera mal remboursé coûte 5 fois plus que refuser un bon
+# dossier (matrice de coût fournie avec le jeu de données). Seuil = 1 / (1 + 5).
+cout_mauvais_credit = 5
+
+[reglementation]
+# Décision n°19/29-12-2025/CM/UMOA, en vigueur depuis le 1er juin 2026.
+taux_usure_microfinance = 0.24
+age_minimum = 18
+
+# Les seuils ci-dessous sont ILLUSTRATIFS : chaque institution fixe les siens.
+[capacite]
+effort_alerte = 0.33      # au-delà : révision humaine
+effort_maximum = 0.50     # au-delà : rejet
+
+[garantie]
+montant_sans_garantie = 1_000_000   # FCFA ; au-delà, garant ou co-emprunteur attendu
+
+[coherence]
+ecart_revenu = 0.25           # revenu déclaré supérieur de plus de 25 % au justifié
+dossiers_par_garant = 3       # nombre d'emprunteurs différents pour un même garant
+exposition_groupe = 3_000_000 # FCFA ; total des dossiers actifs d'un groupe lié par des garanties

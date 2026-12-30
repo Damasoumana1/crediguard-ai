@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>CrediGuard AI</title>
+<style>
+:root{color-scheme:light dark;--fond:#f5f5f3;--carte:#fff;--texte:#191919;--doux:#666;--ligne:#dcdcd8;--action:#1b4f72;--sur-action:#fff;
+ --baisse:#257de0;--hausse:#ec4647;--ok:#0aac23;--alerte:#fbb315;--bloquant:#dc3c3d}
+@media(prefers-color-scheme:dark){:root{--fond:#111;--carte:#191919;--texte:#efefef;--doux:#a3a3a3;--ligne:#383838;--action:#8fc1e3;--sur-action:#111;--baisse:#338ced;--hausse:#eb6263}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.5 system-ui,sans-serif}
+header,main{max-width:1240px;margin:auto;padding:20px}
+header{padding-bottom:0}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.1rem;margin:0 0 12px}h3{font-size:1rem;margin:22px 0 8px}
+p{margin:6px 0}.doux{color:var(--doux);font-size:.9rem}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--carte);border:1px solid var(--ligne);border-radius:10px;padding:20px;margin-bottom:20px}
+fieldset{border:0;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:460px){fieldset{grid-template-columns:minmax(0,1fr)}}
+legend{font-weight:600;padding:0;margin-bottom:8px}
+label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:.88rem}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--carte);border:1px solid #888;border-radius:6px;padding:8px 10px;width:100%;min-height:42px}
+button{width:auto;cursor:pointer}button.principal{background:var(--action);color:var(--sur-action);border-color:var(--action);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--baisse);outline-offset:2px}
+.rangee{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.verdict{font-size:1.5rem;font-weight:700;display:flex;gap:10px;align-items:center;margin:0}
+.puce{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;font-size:14px;font-weight:700;color:#111}
+.puce.ok{background:var(--ok)}.puce.alerte{background:var(--alerte)}.puce.bloquant{background:var(--bloquant);color:#fff}
+ul{list-style:none;padding:0;margin:0}li.constat{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--ligne)}
+.motifs li{padding:3px 0 3px 16px;position:relative}.motifs li:before{content:"•";position:absolute;left:0}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin:16px 0}
+.chiffres b{display:block;font-size:1.15rem}
+.echelle{position:relative;height:12px;border-radius:6px;background:var(--ligne);margin:30px 0 8px}
+.echelle i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--baisse);opacity:.45}
+.echelle b{position:absolute;top:-4px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--texte)}
+.echelle u{position:absolute;top:-8px;height:28px;border-left:2px dashed var(--doux)}
+.echelle span{position:absolute;top:-30px;transform:translateX(-50%);font-size:.8rem;color:var(--doux);white-space:nowrap}
+.facteur{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:center;padding:4px 0;font-size:.92rem}
+.barre{position:relative;height:16px}.barre:before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--doux)}
+.barre i{position:absolute;top:0;bottom:0;min-width:1px}.barre .plus{left:50%;background:var(--hausse);border-radius:0 4px 4px 0}.barre .moins{right:50%;background:var(--baisse);border-radius:4px 0 0 4px}
+.legende{display:flex;flex-wrap:wrap;gap:16px;font-size:.85rem;color:var(--doux)}.legende i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.simulation{border-left:4px solid var(--action);padding:4px 14px;margin-bottom:16px}
+.erreur{border-left:4px solid var(--bloquant);padding:4px 14px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--ligne)}th{color:var(--doux);font-weight:500}
+.defile{overflow-x:auto}td button{min-height:0;padding:3px 10px}
+.graphe{display:block;width:100%;max-width:560px;margin:8px auto}.graphe text{paint-order:stroke;stroke:var(--carte);stroke-width:4px;stroke-linejoin:round;fill:var(--texte);font-size:12px;text-anchor:middle}.graphe .petit{fill:var(--doux);font-size:11px}
+.graphe line{stroke:var(--doux);stroke-width:1.5}.graphe line.cercle{stroke:var(--bloquant);stroke-width:3}
+.graphe circle{fill:var(--carte);stroke:var(--doux);stroke-width:2}.graphe .cercle circle{stroke:var(--bloquant);stroke-width:3}.graphe .depart circle{fill:var(--ligne)}
+.graphe .fleche{fill:var(--doux)}.graphe .fleche.cercle{fill:var(--bloquant)}
+.echange{border-top:1px solid var(--ligne);padding:8px 0}.echange p{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+  <h1>CrediGuard AI</h1>
+  <p class="doux">Aide à la décision pour le microcrédit. Prototype de démonstration : le score vient de données allemandes de 1973 à 1975 et ne doit pas servir à décider d'un vrai crédit.</p>
+  <p class="doux" id="moi"></p>
+</header>
+<main>
+  <section>
+    <h2>Demande de crédit</h2>
+    <p class="doux">Remplir avec un exemple fictif :</p>
+    <div class="rangee" id="exemples"></div>
+    <form id="formulaire"></form>
+  </section>
+  <div>
+    <section id="resultat" aria-live="polite"><h2>Résultat</h2><p class="doux">Remplissez la demande ou choisissez un exemple, puis lancez l'évaluation.</p></section>
+    <section><h2>Dernières évaluations</h2><div class="defile" id="journal"></div></section>
+  </div>
+</main>
+<script>
+"use strict";
+const INCONNU = [["", "Non renseigné"]];
+const CHAMPS = [
+  ["Demandeur", [
+    ["nom", "Nom complet", "texte", true], ["numero_piece", "Numéro de pièce d'identité", "texte", true],
+    ["telephone", "Téléphone", "texte", true], ["age", "Âge", "nombre", true]]],
+  ["Crédit demandé", [
+    ["montant", "Montant (FCFA)", "nombre", true], ["duree_mois", "Durée (mois)", "nombre", true],
+    ["taux_annuel", "Taux nominal annuel (%)", "taux", true], ["frais_dossier", "Frais de dossier (FCFA)", "nombre", true],
+    ["assurance_mensuelle", "Assurance par mois (FCFA)", "nombre", true]]],
+  ["Capacité de remboursement", [
+    ["revenu_declare", "Revenu mensuel déclaré (FCFA)", "nombre"], ["revenu_justifie", "Revenu mensuel justifié (FCFA)", "nombre"],
+    ["charges_credits", "Autres crédits à payer par mois (FCFA)", "nombre"],
+    ["impaye_en_cours", "Impayé en cours", [["false", "Non"], ["true", "Oui"]]]]],
+  ["Profil", [
+    ["compte", "Compte courant", [["aucun", "Aucun"], ["decouvert", "À découvert"], ["solde_modeste", "Solde modeste"], ["solde_confortable", "Solde confortable ou salaire domicilié"]]],
+    ["historique", "Historique de crédit", [["retards_passes", "Retards de paiement passés"], ["compte_critique", "Compte critique ou crédits ailleurs"], ["aucun_credit_ou_rembourses", "Aucun crédit, ou tous remboursés"], ["credits_en_cours_a_jour", "Crédits en cours, à jour"], ["tous_rembourses_ici", "Tous remboursés dans l'institution"]]],
+    ["epargne", "Épargne", [["aucune_ou_inconnue", "Aucune ou inconnue"], ["faible", "Faible"], ["moyenne", "Moyenne"], ["bonne", "Bonne"], ["elevee", "Élevée"]]],
+    ["anciennete", "Ancienneté dans l'activité", [["sans_activite", "Sans activité"], ["moins_1_an", "Moins de 1 an"], ["1_a_4_ans", "1 à 4 ans"], ["4_a_7_ans", "4 à 7 ans"], ["plus_7_ans", "7 ans et plus"]]],
+    ["autres_credits", "Autres crédits en cours", [["aucun", "Aucun"], ["banque", "Auprès d'une banque"], ["commerces", "Auprès de commerces"]]],
+    ["garantie", "Garantie personnelle", [["aucune", "Aucune"], ["co_emprunteur", "Co-emprunteur"], ["garant", "Garant"]]],
+    ["piece_garant", "Pièce du garant ou co-emprunteur", "texte"]]]];
+const VERDICTS = {APPROBATION: ["ok", "✓", "Approbation recommandée"], REVISION_HUMAINE: ["alerte", "!", "Révision humaine"], REJET: ["bloquant", "✕", "Rejet recommandé"]};
+const SIGNES = {ok: ["✓", "Respectée"], alerte: ["!", "À vérifier"], bloquant: ["✕", "Bloquante"]};
+const DECISIONS = {APPROBATION: "Approuvé", REJET: "Rejeté", ANNULATION: "Annulé"};
+let moi = null, copilotActif = false;
+const conversations = new Map(); // par dossier, le temps de la session
+const $ = id => document.getElementById(id);
+let courante = null;
+
+// Tout texte passe par textContent : aucune saisie n'est interprétée comme du HTML.
+function el(balise, props = {}, ...enfants) {
+  const n = document.createElement(balise);
+  for (const [k, v] of Object.entries(props)) k === "style" ? Object.assign(n.style, v) : k in n ? n[k] = v : n.setAttribute(k, v);
+  n.append(...enfants.filter(e => e != null));
+  return n;
+}
+const pct = x => x == null ? "Non calculable" : (100 * x).toLocaleString("fr-FR", {maximumFractionDigits: 1}) + " %";
+const fcfa = x => x == null ? "Non calculable" : Math.floor(x).toLocaleString("fr-FR") + " FCFA";
+const puce = s => el("span", {className: "puce " + s, "aria-hidden": "true"}, SIGNES[s][0]);
+
+async function api(chemin, corps) {
+  const r = await fetch(chemin, corps && {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(corps)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(Array.isArray(d.detail) ? d.detail.map(e => `${libelle(e.loc.at(-1))} : ${e.msg.replace("Value error, ", "")}`).join(" ") : d.detail || "Le serveur ne répond pas.");
+  return d;
+}
+const libelle = nom => CHAMPS.flatMap(g => g[1]).find(c => c[0] === nom)?.[1] || "Saisie";
+
+function construireFormulaire() {
+  const f = $("formulaire");
+  for (const [titre, champs] of CHAMPS) {
+    const fs = el("fieldset", {}, el("legend", {}, titre));
+    for (const [nom, texte, type, requis] of champs) {
+      const saisie = Array.isArray(type)
+        ? el("select", {name: nom}, ...INCONNU.concat(type).map(([v, t]) => el("option", {value: v}, t)))
+        : el("input", {name: nom, type: type === "texte" ? "text" : "number", required: !!requis, ...(type === "texte" ? {maxLength: 120} : {min: "0", step: "any"})});
+      fs.append(el("label", {}, texte, saisie));
+    }
+    f.append(fs);
+  }
+  f.elements.frais_dossier.value = f.elements.assurance_mensuelle.value = 0;
+  f.append(el("div", {className: "rangee"},
+    el("button", {className: "principal", type: "submit"}, "Évaluer et enregistrer"),
+    el("button", {type: "button", id: "simuler", disabled: true, onclick: simuler}, "Simuler sans enregistrer")),
+    el("p", {className: "doux"}, "Après une évaluation, changez une valeur puis simulez pour comparer."));
+  f.onsubmit = async e => { e.preventDefault(); await tenter(async () => { afficher(await api("/api/evaluations", lire())); await listerJournal(); }); };
+}
+function lire() {
+  const d = {};
+  for (const [nom, , type] of CHAMPS.flatMap(g => g[1])) {
+    const v = $("formulaire").elements[nom].value.trim();
+    d[nom] = v === "" ? null : nom === "impaye_en_cours" ? v === "true" : type === "nombre" ? Number(v) : type === "taux" ? Number((Number(v) / 100).toFixed(6)) : v;
+  }
+  return d;
+}
+function remplir(d) {
+  for (const [nom, , type] of CHAMPS.flatMap(g => g[1]))
+    $("formulaire").elements[nom].value = d[nom] == null ? "" : type === "taux" ? Number((d[nom] * 100).toFixed(4)) : String(d[nom]);
+}
+async function tenter(action) {
+  document.querySelectorAll(".erreur").forEach(n => n.remove());
+  try { await action(); } catch (e) { $("resultat").prepend(el("p", {className: "erreur", role: "alert"}, e.message)); }
+}
+// Une variante du dossier affiché ne doit pas compter comme une deuxième demande.
+const memePersonne = () => lire().numero_piece === courante.demande.numero_piece;
+async function simuler() {
+  if (!$("formulaire").reportValidity()) return;
+  await tenter(async () => {
+    const {resultat: s} = await api("/api/simulations" + (memePersonne() ? `?dossier=${courante.id}` : ""), lire()), a = courante.resultat;
+    document.querySelector(".simulation")?.remove();
+    const ligne = (t, x, y) => el("tr", {}, el("td", {}, t), el("td", {}, x), el("td", {}, y));
+    const bloc = el("div", {className: "simulation"}, el("h3", {}, "Simulation, non enregistrée"),
+      el("table", {}, el("tr", {}, el("th", {}, ""), el("th", {}, `Dossier n° ${courante.id}`), el("th", {}, "Simulation")),
+        ligne("Recommandation", VERDICTS[a.recommandation][2], VERDICTS[s.recommandation][2]),
+        ligne("Score de risque", pct(a.risque.score), pct(s.risque.score)),
+        ligne("Mensualité", fcfa(a.chiffres.mensualite), fcfa(s.chiffres.mensualite)),
+        ligne("Part du revenu", pct(a.chiffres.effort), pct(s.chiffres.effort)),
+        ligne("TEG", pct(a.chiffres.teg), pct(s.chiffres.teg))),
+      el("ul", {className: "motifs"}, ...s.motifs.map(m => el("li", {}, m))));
+    $("resultat").prepend(bloc);
+    bloc.scrollIntoView({block: "nearest"});
+  });
+}
+function afficher(e) {
+  courante = e; $("simuler").disabled = false;
+  const r = e.resultat, k = r.risque, v = VERDICTS[r.recommandation], [bas, haut] = k.intervalle;
+  const max = Math.max(...k.facteurs.map(f => Math.abs(f.effet)), .01), g = x => ({left: 100 * x + "%"});
+  const constats = liste => el("ul", {}, ...liste.map(c => el("li", {className: "constat"}, puce(c.statut),
+    el("div", {}, el("strong", {}, c.libelle), el("span", {className: "doux"}, " · " + SIGNES[c.statut][1]), el("div", {}, c.detail)))));
+  const tuile = (t, x) => el("div", {}, el("span", {className: "doux"}, t), el("b", {}, x));
+  $("resultat").replaceChildren(...[
+    el("p", {className: "doux"}, `Dossier n° ${e.id} · ${e.demande.nom}`),
+    el("p", {className: "verdict"}, puce(v[0]), v[2]),
+    el("ul", {className: "motifs"}, ...r.motifs.map(m => el("li", {}, m))),
+    el("div", {className: "chiffres"}, tuile("Mensualité, assurance incluse", fcfa(r.chiffres.mensualite)), tuile("TEG", pct(r.chiffres.teg)),
+      tuile("Part du revenu", pct(r.chiffres.effort)), tuile("Montant maximal selon le revenu", fcfa(r.chiffres.montant_maximal))),
+    el("h3", {}, `Score de risque : ${pct(k.score)}`),
+    el("div", {className: "echelle", role: "img", "aria-label": `Score ${pct(k.score)}, intervalle de ${pct(bas)} à ${pct(haut)}, seuil ${pct(k.seuil)}`},
+      el("i", {style: {left: 100 * bas + "%", width: 100 * (haut - bas) + "%"}}), el("u", {style: g(k.seuil)}), el("span", {style: g(k.seuil)}, `Seuil ${pct(k.seuil)}`), el("b", {style: g(k.score)})),
+    el("p", {className: "doux"}, `Intervalle à 80 % : de ${pct(bas)} à ${pct(haut)}. Ce score classe les dossiers entre eux ; ce n'est pas une probabilité réelle de défaut.`),
+    el("h3", {}, "Ce qui influence le score"),
+    ...k.facteurs.map(f => { const t = f.effet > 0 ? "augmente le risque" : f.effet < 0 ? "réduit le risque" : "sans effet, non renseigné";
+      return el("div", {className: "facteur", title: `${f.nom} : ${t} (${f.effet.toFixed(2)})`}, el("span", {}, f.nom),
+        el("div", {className: "barre", role: "img", "aria-label": t}, el("i", {className: f.effet > 0 ? "plus" : "moins", style: {width: 50 * Math.abs(f.effet) / max + "%"}}))); }),
+    el("p", {className: "legende"}, el("span", {}, el("i", {style: {background: "var(--baisse)"}}), "Réduit le risque"), el("span", {}, el("i", {style: {background: "var(--hausse)"}}), "Augmente le risque"), "par rapport à un dossier moyen"),
+    el("h3", {}, "Règles de crédit"), constats(r.regles),
+    el("h3", {}, "Cohérence du dossier"), r.coherence.length ? constats(r.coherence) : el("p", {}, "Aucune anomalie détectée."),
+    el("div", {id: "garanties"}),
+    copilotActif ? panneauCopilot(e) : null,
+    el("h3", {}, "Décision de l'agent"), ...e.avis.map(a => el("p", {}, el("strong", {}, DECISIONS[a.decision]), ` par ${a.agent} (${a.role}) : ${a.motif}`)), formulaireAvis(e),
+    el("p", {className: "doux"}, `Modèle ${r.versions.modele} · politique du ${r.versions.politique} · évalué par ${e.auteur}`)].filter(Boolean));
+  tenter(() => afficherGaranties(e));
+}
+function svg(balise, props = {}, ...enfants) {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", balise);
+  for (const [k, v] of Object.entries(props)) n.setAttribute(k, v);
+  n.append(...enfants);
+  return n;
+}
+const MAX_DESSIN = 25;
+async function afficherGaranties(e) {
+  const g = await api(`/api/evaluations/${e.id}/graphe`), zone = $("garanties");
+  if (courante !== e || !zone || !g.liens.length) return;
+  const nom = p => p.nom || `Pièce ${p.piece}`, court = t => t.length > 18 ? t.slice(0, 17) + "…" : t;
+  const par = new Map(g.personnes.map(p => [p.piece, p]));
+  zone.replaceChildren(el("h3", {}, "Réseau de garanties"),
+    el("p", {}, `${g.personnes.length} personnes liées, ${g.emprunteurs} avec un dossier actif, pour ${fcfa(g.exposition)} au total.`),
+    ...(g.cercle.length ? [el("p", {}, el("strong", {}, "Garanties en cercle : "), [...g.cercle, g.cercle[0]].map(x => nom(par.get(x))).join(" → ") + " (chacun est garanti par le suivant).")] : []),
+    g.personnes.length > MAX_DESSIN ? el("p", {className: "doux"}, "Réseau trop grand pour être dessiné : voir la liste.") : dessiner(g, par, x => court(nom(x))),
+    el("p", {className: "doux"}, "Une flèche va du garant vers l'emprunteur. Situation actuelle, dossiers en attente ou accordés."),
+    el("details", {}, el("summary", {}, "Voir la liste"), el("div", {className: "defile"}, el("table", {},
+      el("tr", {}, ...["Personne", "Pièce", "Dossiers actifs", "Garantit"].map(t => el("th", {}, t))),
+      ...g.personnes.map(p => el("tr", {}, el("td", {}, nom(p)), el("td", {}, p.piece), el("td", {}, p.montant ? fcfa(p.montant) : "Aucun"), el("td", {}, `${p.garantit} personne(s)`)))))));
+}
+// Les personnes se repoussent, les garanties les rapprochent. Sans hasard : même réseau, même dessin.
+function placer(g) {
+  const pts = g.personnes.map((p, i) => { const a = i * 2.4 - Math.PI / 2, r = 60 * Math.sqrt(i); return [r * Math.cos(a), r * Math.sin(a)]; });
+  const rang = new Map(g.personnes.map((p, i) => [p.piece, i])), liens = g.liens.map(t => [rang.get(t.garant), rang.get(t.emprunteur)]);
+  for (let tour = 0; tour < 400; tour++) {
+    const f = pts.map(() => [0, 0]), pousser = (i, j, x) => { const dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1], d = Math.hypot(dx, dy) || 1, k = x(d) / d; f[i][0] += dx * k; f[i][1] += dy * k; f[j][0] -= dx * k; f[j][1] -= dy * k; };
+    for (let i = 0; i < pts.length; i++) for (let j = 0; j < i; j++) pousser(i, j, d => 26000 / (d * d));
+    for (const [i, j] of liens) pousser(i, j, d => (130 - d) * .1);
+    const max = 12 * (1 - tour / 400) + .1;
+    pts.forEach((p, i) => { const n = Math.hypot(...f[i]) || 1, m = Math.min(n, max) / n; p[0] += f[i][0] * m; p[1] += f[i][1] * m; });
+  }
+  return new Map(g.personnes.map((p, i) => [p.piece, pts[i]]));
+}
+function dessiner(g, par, nom) {
+  const pos = placer(g), R = 13, reciproque = t => g.liens.some(x => x.garant === t.emprunteur && x.emprunteur === t.garant);
+  const xs = [...pos.values()].map(p => p[0]), ys = [...pos.values()].map(p => p[1]);
+  const x0 = Math.min(...xs) - 75, y0 = Math.min(...ys) - 25, l = Math.max(...xs) + 75 - x0, h = Math.max(...ys) + 52 - y0;
+  const dessin = svg("svg", {viewBox: `${x0} ${y0} ${l} ${h}`, class: "graphe", role: "img", "aria-label": "Réseau de garanties, détaillé dans la liste ci-dessous", style: `max-width:${Math.max(280, Math.min(560, l))}px`});
+  for (const t of g.liens) {
+    let a = pos.get(t.garant), b = pos.get(t.emprunteur); const n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const u = [(b[0] - a[0]) / n, (b[1] - a[1]) / n], e = reciproque(t) ? 7 : 0; // garanties mutuelles : deux traits côte à côte
+    [a, b] = [a, b].map(q => [q[0] - u[1] * e, q[1] + u[0] * e]);
+    const pt = [(a[0] + b[0]) / 2 + u[0] * 9, (a[1] + b[1]) / 2 + u[1] * 9], c = t.dans_cercle ? " cercle" : "";
+    // Pointe au milieu du trait : près d'un cercle, un nom pourrait la cacher.
+    const base = [pt[0] - u[0] * 13, pt[1] - u[1] * 13];
+    dessin.append(svg("line", {x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: c.trim()}, svg("title", {}, `${nom(par.get(t.garant))} garantit ${nom(par.get(t.emprunteur))}`)),
+      svg("polygon", {class: "fleche" + c, points: `${pt} ${base[0] - u[1] * 7},${base[1] + u[0] * 7} ${base[0] + u[1] * 7},${base[1] - u[0] * 7}`}));
+  }
+  for (const p of g.personnes) {
+    const [x, y] = pos.get(p.piece);
+    dessin.append(svg("g", {class: (p.distance ? "" : "depart ") + (p.dans_cercle ? "cercle" : "")}, svg("title", {}, `${p.nom || "Nom inconnu"}, pièce ${p.piece}`), svg("circle", {cx: x, cy: y, r: R}),
+      svg("text", {x, y: y + 28}, nom(p)), svg("text", {x, y: y + 42, class: "petit"}, p.distance ? (p.montant ? fcfa(p.montant) : "Sans dossier actif") : "Demandeur")));
+  }
+  return dessin;
+}
+const QUESTIONS = [["Expliquer", "Explique la recommandation du moteur et ce qu'il reste à vérifier."],
+  ["Que changer ?", "Quels changements du montant, de la durée ou des conditions amélioreraient le résultat ? Simule-les."],
+  ["Rédiger le rapport", "Rédige le rapport d'analyse de ce dossier."]];
+function panneauCopilot(e) {
+  if (!conversations.has(e.id)) conversations.set(e.id, []);
+  const fil = conversations.get(e.id), liste = el("div", {"aria-live": "polite"});
+  const saisie = el("input", {name: "question", required: true, minLength: 3, maxLength: 1000});
+  const boutons = [...QUESTIONS.map(([t, q]) => el("button", {type: "button", onclick: () => demander(q)}, t))], envoyer = el("button", {type: "submit"}, "Demander");
+  const montrer = () => liste.replaceChildren(...fil.map(x => el("div", {className: "echange"}, el("strong", {}, x.auteur === "agent" ? "Vous" : "Copilot"), el("p", {}, x.texte),
+    x.auteur === "copilot" && x.suspects.length ? el("p", {className: "simulation"}, `À vérifier, absents des calculs du dossier : ${x.suspects.join(", ")}.`) : null,
+    x.auteur === "copilot" ? el("button", {type: "button", onclick: ev => navigator.clipboard.writeText(x.texte).then(() => { ev.target.textContent = "Copié"; })}, "Copier") : null)));
+  async function demander(question) {
+    const historique = fil.slice(-10).map(({auteur, texte}) => ({auteur, texte}));
+    [...boutons, envoyer].forEach(b => b.disabled = true);
+    montrer(); liste.append(el("p", {className: "doux"}, "Le Copilot analyse le dossier. Cela peut prendre une minute."));
+    try {
+      const r = await api(`/api/evaluations/${e.id}/copilot`, {question, historique});
+      fil.push({auteur: "agent", texte: question}, {auteur: "copilot", texte: r.reponse, suspects: r.chiffres_non_verifies});
+      saisie.value = ""; montrer();
+    } catch (x) { montrer(); liste.append(el("p", {className: "erreur", role: "alert"}, x.message)); }
+    [...boutons, envoyer].forEach(b => b.disabled = false);
+  }
+  montrer();
+  const f = el("form", {}, el("label", {}, "Votre question", saisie), el("div", {className: "rangee"}, envoyer));
+  f.onsubmit = ev => { ev.preventDefault(); demander(saisie.value); };
+  return el("div", {id: "copilot"}, el("h3", {}, "Copilot"),
+    el("p", {className: "doux"}, "Dossiers fictifs seulement : les questions partent vers un service en ligne. N'y écrivez aucune donnée personnelle. Le Copilot peut se tromper et ne décide pas."),
+    el("div", {className: "rangee"}, ...boutons), liste, f);
+}
+function formulaireAvis(e) {
+  const id = e.id;
+  if (e.avis.length && moi?.role !== "responsable") return el("p", {className: "doux"}, "Dossier décidé. Seul un responsable peut revenir sur la décision.");
+  const f = el("form", {}, el("fieldset", {},
+    el("label", {}, "Décision", el("select", {name: "decision"}, el("option", {value: "APPROBATION"}, "Approuver"), el("option", {value: "REJET"}, "Rejeter"), el("option", {value: "ANNULATION"}, "Annuler (erreur de saisie)"))),
+    el("label", {style: {gridColumn: "1 / -1"}}, "Motif", el("textarea", {name: "motif", required: true, minLength: 15, maxLength: 1000, rows: 2}))),
+    el("button", {type: "submit"}, "Enregistrer la décision"));
+  f.onsubmit = async ev => { ev.preventDefault(); await tenter(async () => { afficher(await api(`/api/evaluations/${id}/avis`, Object.fromEntries(new FormData(f)))); await listerJournal(); }); };
+  return f;
+}
+async function listerJournal() {
+  const l = await api("/api/evaluations");
+  $("journal").replaceChildren(l.length ? el("table", {}, el("tr", {}, ...["N°", "Demandeur", "Montant", "Recommandation", "Décision", ""].map(t => el("th", {}, t))),
+    ...l.map(e => el("tr", {}, el("td", {}, String(e.id)), el("td", {}, e.nom), el("td", {}, fcfa(e.montant)), el("td", {}, VERDICTS[e.recommandation][2]), el("td", {}, DECISIONS[e.decision] || "En attente"),
+      el("td", {}, el("button", {type: "button", onclick: () => tenter(async () => { const d = await api(`/api/evaluations/${e.id}`); remplir(d.demande); afficher(d); })}, "Ouvrir")))))
+    : el("p", {className: "doux"}, "Aucune évaluation enregistrée."));
+}
+construireFormulaire();
+tenter(async () => {
+  moi = await api("/api/moi");
+  copilotActif = (await api("/api/copilot")).actif;
+  $("moi").textContent = `Connecté : ${moi.nom} (${moi.role})`;
+  $("exemples").append(...(await api("/api/exemples")).map(x => el("button", {type: "button", onclick: () => remplir(x.demande)}, x.titre)));
+  await listerJournal();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "n": 1000,
+  "taux_mauvais": 0.3,
+  "comparaison_auc": {
+    "20 variables, régression logistique": {
+      "auc": 0.789,
+      "ecart_type": 0.036
+    },
+    "15 variables, sans données personnelles sensibles": {
+      "auc": 0.784,
+      "ecart_type": 0.033
+    },
+    "7 variables, régression logistique (retenu)": {
+      "auc": 0.778,
+      "ecart_type": 0.03
+    },
+    "7 variables, Random Forest": {
+      "auc": 0.778,
+      "ecart_type": 0.035
+    },
+    "7 variables, boosting": {
+      "auc": 0.773,
+      "ecart_type": 0.032
+    }
+  },
+  "seuil": 0.16666666666666666,
+  "auc_hors_echantillon": 0.775,
+  "brier": 0.168,
+  "brier_reference": 0.21,
+  "zones": {
+    "faible": {
+      "part": 0.257,
+      "mauvais": 0.078
+    },
+    "incertain": {
+      "part": 0.215,
+      "mauvais": 0.172
+    },
+    "eleve": {
+      "part": 0.528,
+      "mauvais": 0.46
+    }
+  },
+  "part_faible_par_age": {
+    "moins de 26 ans": 0.153,
+    "26 ans et plus": 0.281
+  },
+  "mauvais_par_age": {
+    "moins de 26 ans": 0.421,
+    "26 ans et plus": 0.272
+  },
+  "n_moins_26_ans": 190
+}
